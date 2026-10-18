@@ -1,0 +1,23 @@
+{
+  "env": {
+    "CLAUDE_CODE_SESSION_ID": "37cb70ea-0b1c-405f-bfc2-43132c110bbd",
+    "CLAUDE_PID": "32159",
+    "KITTY_PID": "32081",
+    "KITTY_WINDOW_ID": "1",
+    "TERM": "xterm-kitty"
+  },
+  "ppid": "44855",
+  "input": {
+    "session_id": "37cb70ea-0b1c-405f-bfc2-43132c110bbd",
+    "transcript_path": "/home/user/.claude/projects/-home-user-projects-ai-indicator/37cb70ea-0b1c-405f-bfc2-43132c110bbd.jsonl",
+    "cwd": "/home/user/projects/ai-indicator",
+    "permission_mode": "auto",
+    "agent_id": "a2ac55c9b8625d5ba",
+    "agent_type": "",
+    "hook_event_name": "SubagentStop",
+    "stop_hook_active": false,
+    "agent_transcript_path": "/home/user/.claude/projects/-home-user-projects-ai-indicator/37cb70ea-0b1c-405f-bfc2-43132c110bbd/subagents/agent-a2ac55c9b8625d5ba.jsonl",
+    "background_tasks": [],
+    "session_crons": []
+  }
+}

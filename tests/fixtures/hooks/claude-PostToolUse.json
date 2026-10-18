@@ -1,0 +1,20 @@
+{
+  "env": {
+    "CLAUDE_CODE_SESSION_ID": "37cb70ea-0b1c-405f-bfc2-43132c110bbd",
+    "CLAUDE_PID": "32159",
+    "KITTY_PID": "32081",
+    "KITTY_WINDOW_ID": "1",
+    "TERM": "xterm-kitty"
+  },
+  "ppid": "43060",
+  "input": {
+    "session_id": "37cb70ea-0b1c-405f-bfc2-43132c110bbd",
+    "transcript_path": "/home/user/.claude/projects/-home-user-projects-ai-indicator/37cb70ea-0b1c-405f-bfc2-43132c110bbd.jsonl",
+    "cwd": "/home/user/projects/ai-indicator",
+    "permission_mode": "auto",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MdGra2xsC2W6iU6dT4s8u7",
+    "duration_ms": 42
+  }
+}

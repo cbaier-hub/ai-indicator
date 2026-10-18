@@ -1,0 +1,19 @@
+{
+  "env": {
+    "CLAUDE_CODE_SESSION_ID": "fe7dcdd0-ec02-43dc-b416-c28c5681815e",
+    "CLAUDE_PID": "54024",
+    "KITTY_PID": "46980",
+    "KITTY_WINDOW_ID": "1",
+    "TERM": "xterm-kitty",
+    "KITTY_LISTEN_ON": "unix:/tmp/kitty-46980"
+  },
+  "ppid": "55114",
+  "input": {
+    "session_id": "fe7dcdd0-ec02-43dc-b416-c28c5681815e",
+    "transcript_path": "/home/user/.claude/projects/-home-user-Desktop-test/fe7dcdd0-ec02-43dc-b416-c28c5681815e.jsonl",
+    "cwd": "/home/user/Desktop/test",
+    "hook_event_name": "Notification",
+    "message": "Claude needs your permission",
+    "notification_type": "permission_prompt"
+  }
+}

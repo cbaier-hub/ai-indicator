@@ -1,0 +1,18 @@
+{
+  "env": {
+    "CLAUDE_CODE_SESSION_ID": "37cb70ea-0b1c-405f-bfc2-43132c110bbd",
+    "CLAUDE_PID": "46787",
+    "KITTY_PID": "46701",
+    "KITTY_WINDOW_ID": "1",
+    "TERM": "xterm-kitty",
+    "KITTY_LISTEN_ON": "unix:/tmp/kitty-46701"
+  },
+  "ppid": "48510",
+  "input": {
+    "session_id": "37cb70ea-0b1c-405f-bfc2-43132c110bbd",
+    "transcript_path": "/home/user/.claude/projects/-home-user-projects-ai-indicator/37cb70ea-0b1c-405f-bfc2-43132c110bbd.jsonl",
+    "cwd": "/home/user/projects/ai-indicator",
+    "permission_mode": "auto",
+    "hook_event_name": "UserPromptSubmit"
+  }
+}
