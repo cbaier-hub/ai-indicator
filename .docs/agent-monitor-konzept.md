@@ -253,55 +253,52 @@ kpackagetool6 --type Plasma/Applet --upgrade io.cbaier.agentmonitor
 
 ---
 
-## 6. Noctalia-Plugin (Hyprland / Quickshell)
+## 6. Noctalia-Plugin (Noctalia v5, Hyprland)
+
+Noctalia v5 ist ein natives Shell ohne Quickshell. Plugins bestehen aus einem Manifest und **Luau**-Skripten, nicht aus QML
+([Doku](https://docs.noctalia.dev/noctalia/plugins/development/)).
 
 ### Struktur
 
-Gemäß Noctalia-Plugin-Doku:
-
 ```
-agent-monitor/
-├── manifest.json        # Pflicht: Metadaten, Einstiegspunkte, Standard-Einstellungen
-├── preview.png
-├── Main.qml             # Hintergrundlogik: Backend-Prozess, IPC-Handler
-├── BarWidget.qml        # Anzeige in der Bar
-├── Panel.qml            # Detailansicht (Sitzungen + Verbrauch)
-├── ControlCenterWidget.qml   # optional
-├── Settings.qml         # Einstellungsseite
-├── i18n/
-│   ├── de.json
-│   └── en.json
-└── README.md
+noctalia/agentmonitor/        # Plugin-ID cbaier/agentmonitor, Ordnername = Teil nach dem /
+├── plugin.toml               # Metadaten, Einträge, Einstellungen (plugin_api = 32, ab Noctalia 5.2)
+├── service.luau              # [[service]] poll: fragt das Backend ab
+├── bar.luau                  # [[widget]] dots: Punkte in der Leiste
+├── panel.luau                # [[panel]] panel: Sitzungen + Verbrauch
+├── lib/format.luau           # gemeinsame Texte (Dauer, Status, Tooltip)
+└── translations/{de,en}.json
 ```
 
-Installationsort: `~/.config/noctalia/plugins/`
+Installationsort: `~/.local/share/noctalia/plugins/agentmonitor` (Symlink per `install.sh`). Dieser Ordner hat Vorrang
+vor allen Plugin-Quellen, Änderungen an `.luau`-Dateien werden sofort neu geladen.
 
 ### Datenanbindung
 
-- `Main.qml` startet `agent-monitor watch` als dauerhaften Prozess (Quickshell `Process` mit Zeilen-Parser). Den aktuellen Zustand stellt es als Property bereit.
-- `BarWidget.qml` und `Panel.qml` lesen über `pluginApi.mainInstance`.
-- Einstellungen über `pluginApi.pluginSettings` und `saveSettings()`.
-- Design über `qs.Commons` (`Style`, `Color`) und `qs.Widgets` (`NIcon`, `NText`, `NButton`). Damit passt das Widget automatisch zum Noctalia-Theme.
+- Der Service ruft alle `interval` Sekunden `noctalia.runAsync({backend, "status", "--json"}, cb)` auf und
+  veröffentlicht das Ergebnis per `noctalia.state.set("agentmonitor.state", …)`. So gibt es nur einen Abfrageprozess,
+  auch bei mehreren Leisten.
+- Widget und Panel lesen den Zustand über `noctalia.state.watch`.
+- Einstellungen (Backend-Pfad, Intervall, drei Farben) sind Plugin-Einstellungen in `plugin.toml` und werden unter
+  **Einstellungen → Plugins** bearbeitet.
 
 ### Darstellung
 
-- **Bar:** wie beim Plasmoid kompakt (Icon, Zahl, Statusfarbe, Mini-Balken). Klick öffnet das Panel per `pluginApi.togglePanel(screen, this)`.
-- **Panel:** Sitzungsliste und Verbrauch, gleicher Aufbau wie das Plasmoid-Popup.
-- **Tooltip:** über `TooltipService`.
-- **Toasts:** über `ToastService`, z. B. „Claude wartet in *notizblock*".
+- **Bar:** eine Reihe `ui.box`-Punkte (`ui.column` bei senkrechter Leiste), ohne Sitzung ein Hohlpunkt (rot bei
+  Backend-Fehler). Klick → `noctalia.togglePanel("cbaier/agentmonitor:panel")`. Tooltip per `barWidget.setTooltip`.
+- **Panel:** Sitzungsliste (Klick → `agent-monitor focus <id>`, Fehler im Panel, Pfad als Tooltip) und je Agent zwei
+  `ui.progress`-Balken mit Reset-Zeit und Datenalter.
+- **Fokus unter Hyprland:** `agent-monitor focus` ruft nach `kitten @ focus-window` noch
+  `hyprctl dispatch 'hl.dsp.focus({ window = "pid:<kitty>" })'` auf (Lua-Konfiguration ab 0.55, sonst
+  `focuswindow pid:<kitty>`).
 
 ### IPC (für Tastenkürzel)
 
 ```bash
-qs -c noctalia-shell ipc call plugin:agent-monitor togglePanel
-qs -c noctalia-shell ipc call plugin:agent-monitor focusNextWaiting
+noctalia msg panel-toggle cbaier/agentmonitor:panel
 ```
 
-In Hyprland z. B.:
-
-```
-bind = SUPER, A, exec, qs -c noctalia-shell ipc call plugin:agent-monitor focusNextWaiting
-```
+Ein „zum nächsten wartenden Agent springen“ folgt in Phase 4 (über `onIpc` oder einen Shortcut-Eintrag).
 
 ---
 

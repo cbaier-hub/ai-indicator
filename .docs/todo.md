@@ -43,7 +43,7 @@ Stand: 18.10.2026 · Grundlage: [agent-monitor-konzept.md](agent-monitor-konzept
 - [x] kitty: `allow_remote_control socket-only` und `listen_on unix:/tmp/kitty` in `kitty.conf` eingetragen (Backup: `kitty.conf.bak-agent-monitor`)
 - [x] kitty neu gestartet: `KITTY_LISTEN_ON=unix:/tmp/kitty-<pid>` (eine Instanz pro OS-Fenster), `kitten @ focus-window --match id:<n>` funktioniert
 - [x] Noctalia v5: Plugin-API geprüft (s. Erkenntnisse)
-- [ ] Konzept §6 auf Noctalia v5 (Luau) umschreiben
+- [x] Konzept §6 auf Noctalia v5 (Luau) umschreiben
 
 ### Statuszuordnung (aus den Mitschnitten)
 
@@ -106,12 +106,18 @@ Code in `backend/`, Installation per `./install.sh` (Symlinks nach `~/.local/bin
 
 ## Phase 3 – Noctalia-Plugin (v5)
 
-- [ ] `plugin.toml` mit `[[widget]]` und `[[panel]]`
-- [ ] Polling: `setUpdateInterval(2000)` + `runAsync({"agent-monitor","status","--json"})` + `json.decode`
-- [ ] BarWidget: Reihe farbiger `ui.box`-Punkte (vertikal: `ui.column`), Klick öffnet das Panel
-- [ ] Panel: Sitzungsliste (Klick → `agent-monitor focus`) + `ui.progress` für den Verbrauch
-- [ ] i18n: `translations/de.json`, `translations/en.json`
-- [ ] Test auf dem Hyprland-Rechner
+Code in `noctalia/agentmonitor/` (ID `cbaier/agentmonitor`, `plugin_api = 32`, ab Noctalia 5.2). Test auf Hyprland 0.56 + Noctalia 5.2.0.
+
+- [x] `plugin.toml` mit `[[service]]`, `[[widget]]` und `[[panel]]`, Plugin-Einstellungen (Backend, Intervall, Farben). `noctalia plugins lint` ohne Befund
+- [x] Polling im Service: `setUpdateInterval` + `runAsync({backend, "status", "--json"})` + `json.decode`, Verteilung per `noctalia.state`
+- [x] BarWidget: Reihe farbiger `ui.box`-Punkte (vertikal: `ui.column`), Hohlpunkt ohne Sitzung (rot bei Fehler), Tooltip, Klick öffnet das Panel
+- [x] Panel: Sitzungsliste (Klick → `agent-monitor focus`, Fehler im Panel) + `ui.progress` für den Verbrauch
+- [x] i18n: `translations/de.json`, `translations/en.json`
+- [x] `install.sh`: Symlink nach `~/.local/share/noctalia/plugins/agentmonitor`, falls `noctalia` installiert ist
+- [x] Backend: Fokus unter Hyprland per `hyprctl dispatch 'hl.dsp.focus({ window = "pid:<kitty>" })'`, Fallback auf die alte Syntax `focuswindow pid:<kitty>` (nicht getestet)
+- [x] Geprüft mit Testsitzungen: Punkte in der Leiste, Panel (Deutsch), leerer Zustand, Backend-Fehler, `hyprctl`-Fokus
+- [ ] Live-Test mit echten Sitzungen: `install.sh` und kitty-Remote-Control (`allow_remote_control socket-only`, `listen_on unix:/tmp/kitty`) auf dem Hyprland-Rechner einrichten
+- [ ] Klick auf Leisten-Punkte und Sitzungszeile von Hand prüfen, senkrechte Leiste nicht getestet
 
 ## Phase 4 – Komfort
 

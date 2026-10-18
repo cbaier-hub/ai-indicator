@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Backend done (Phase 1), plasmoid done (Phase 2), Noctalia not started. Concept (German): `.docs/agent-monitor-konzept.md`.
+Backend done (Phase 1), plasmoid done (Phase 2), Noctalia plugin built (Phase 3, live test with real sessions pending). Concept (German): `.docs/agent-monitor-konzept.md`.
 Decisions (they override the concept where they differ), the hook→status table and the task list live in
 `.docs/todo.md`.
 
@@ -32,8 +32,11 @@ All logic lives in `backend/`; both UIs only poll `agent-monitor status` every 2
   `/proc/<pid>/environ`. Claude hooks are fine (`CLAUDE_PID`, kitty env).
 - Plasmoid `io.cbaier.agentmonitor/` — `Plasma5Support.DataSource`, `executable` engine; `main.qml` (polling,
   compact dots, tooltip), `FullRepresentation.qml` (popup). German strings in `translate/de.po`.
-- Noctalia v5 plugin (planned) — **Luau, not QML** (concept §6 describes the obsolete Quickshell API):
-  `noctalia.runAsync` + `setUpdateInterval`. API notes in `.docs/todo.md`.
+- Noctalia v5 plugin `noctalia/agentmonitor/` (id `cbaier/agentmonitor`) — **Luau, not QML**. `service.luau` polls
+  and publishes via `noctalia.state`; `bar.luau` (dots) and `panel.luau` watch it; shared text in `lib/format.luau`,
+  strings in `translations/*.json`. Reference API: `noctalia.d.luau` in github.com/noctalia-dev/official-plugins.
+- `focus` raises the kitty OS window via a KWin script on KDE and `hyprctl dispatch 'hl.dsp.focus(…)'` on Hyprland
+  (Lua config syntax since 0.55; old `focuswindow` as fallback).
 
 ## Gotchas
 
@@ -51,6 +54,8 @@ python3 -m unittest tests.test_backend.HookTest               # one class (run f
 agent-monitor status | jq        # backend check without a desktop
 plasmawindowed io.cbaier.agentmonitor   # run the popup in a window (plasmoidviewer needs plasma-sdk)
 plasmashell --replace &                  # reload after QML changes in the panel
+noctalia plugins lint noctalia/agentmonitor        # check plugin settings vs. code
+noctalia msg panel-toggle cbaier/agentmonitor:panel  # open the panel (.luau edits hot-reload)
 ```
 
 After changing the Codex hook command line, Codex skips the hooks until they are re-approved via `/hooks`.

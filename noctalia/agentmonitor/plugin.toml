@@ -1,0 +1,65 @@
+# Agent Monitor for Noctalia v5: one colored dot per running Claude Code / Codex session in the bar,
+# session list and rate-limit usage in the panel. The service polls `agent-monitor status --json`
+# and shares the result with the widget and the panel through noctalia.state.
+
+id = "cbaier/agentmonitor"
+name = "Agent Monitor"
+version = "0.1.0"
+plugin_api = 32
+author = "cbaier"
+license = "MIT"
+icon = "robot"
+description = "Status dots for running AI agent sessions (Claude Code, Codex) and their rate-limit usage."
+tags = ["ai", "agents", "monitor"]
+dependencies = ["agent-monitor", "kitty"]
+
+# Plugin-level: seeded into every entry (the service needs backend + interval, widget and panel the colors).
+[[setting]]
+key = "backend"
+type = "string"
+label_key = "settings.backend.label"
+description_key = "settings.backend.description"
+default = "~/.local/bin/agent-monitor"
+
+[[setting]]
+key = "interval"
+type = "int"
+label_key = "settings.interval.label"
+min = 1
+max = 60
+default = 2
+
+[[setting]]
+key = "color_idle"
+type = "color"
+label_key = "settings.color_idle.label"
+default = "#27ae60"
+
+[[setting]]
+key = "color_waiting"
+type = "color"
+label_key = "settings.color_waiting.label"
+default = "#fdbc4b"
+
+[[setting]]
+key = "color_working"
+type = "color"
+label_key = "settings.color_working.label"
+default = "#da4453"
+
+[[service]]
+id = "poll"
+entry = "service.luau"
+
+[[widget]]
+id = "dots"
+entry = "bar.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 380
+height = 420
+placement = "attached"
+position = "auto"
+open_near_click = true

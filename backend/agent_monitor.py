@@ -144,7 +144,11 @@ def focus(session_id):
                         "--match", f"id:{s['kitty_window_id']}"], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr.strip() or "kitten focus-window failed")
-    kwin_activate(ancestor(s.get("pid"), "kitty"))
+    pid = ancestor(s.get("pid"), "kitty")
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        hypr_activate(pid)
+    else:
+        kwin_activate(pid)
 
 
 def ancestor(pid, name):
@@ -162,7 +166,7 @@ def ancestor(pid, name):
 def kwin_activate(pid):
     """Raise the OS window of pid. Wayland only flags kitty's own activation request as
     'demands attention' (no activation token), but a KWin script may activate any window.
-    ponytail: KDE only, matched by pid (one kitty instance per OS window); hyprctl for Hyprland later."""
+    ponytail: KDE only, matched by pid (one kitty instance per OS window)."""
     if not pid:
         return
     script = STATE_DIR / "focus.js"
@@ -179,6 +183,20 @@ def kwin_activate(pid):
         kwin("/Scripting", "org.kde.kwin.Scripting.unloadScript", "agent-monitor-focus")
     except FileNotFoundError:
         pass  # no qdbus6: not KDE
+
+
+def hypr_activate(pid):
+    """Hyprland counterpart of kwin_activate (focus_on_activate is off by default).
+    Lua configs (0.55+) only take hl.dsp.* dispatchers; legacy configs only the old syntax."""
+    if not pid:
+        return
+    def hypr(*args):
+        return subprocess.run(["hyprctl", "dispatch", *args], capture_output=True, text=True).stdout.strip()
+    try:
+        if hypr(f'hl.dsp.focus({{ window = "pid:{pid}" }})') != "ok":
+            hypr("focuswindow", f"pid:{pid}")
+    except FileNotFoundError:
+        pass
 
 
 def main(argv):

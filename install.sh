@@ -44,4 +44,12 @@ fi
 mkdir -p "$HOME/.local/share/plasma/plasmoids"
 ln -sfn "$pkg" "$HOME/.local/share/plasma/plasmoids/io.cbaier.agentmonitor"
 
+# Noctalia plugin: the data-dir drop-in outranks every plugin source. The directory name must match the id.
+if command -v noctalia >/dev/null; then
+  plugins="${XDG_DATA_HOME:-$HOME/.local/share}/noctalia/plugins"
+  mkdir -p "$plugins"
+  ln -sfn "$(cd "$(dirname "$0")/noctalia/agentmonitor" && pwd)" "$plugins/agentmonitor"
+  echo "Noctalia: noctalia msg plugins enable cbaier/agentmonitor, then add a bar widget of type cbaier/agentmonitor:dots."
+fi
+
 echo "Installed. Codex: approve the changed hooks once with /hooks in a codex session."
