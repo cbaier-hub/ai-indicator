@@ -5,7 +5,6 @@ local format = require("./lib/format.luau")
 
 local state = noctalia.state.get("agentmonitor.state") or {}
 local focusError = nil
-local isOpen = false
 
 local function heading(text)
   return ui.label({ text = text, fontSize = 14, fontWeight = "bold", color = "primary" })
@@ -89,10 +88,8 @@ local function usageBlock(agent, now)
   return ui.column({ gap = 4 }, rows)
 end
 
+-- Also renders while closed: the host lays out the last tree on open, so a stale one shows the old list height.
 function render()
-  if not isOpen then
-    return
-  end
   local now = os.time()
   local sessions = state.sessions or {}
   local list = {}
@@ -107,7 +104,7 @@ function render()
     table.insert(list, sessionRow(s, now))
   end
 
-  panel.render(ui.column({ gap = 10, padding = 14 }, {
+  panel.render(ui.column({ gap = 10, padding = 14, flexGrow = 1 }, { -- flexGrow bounds the column to the panel, so the list scrolls
     heading(noctalia.tr("sessions.title")),
     ui.scroll({ gap = 6, flexGrow = 1 }, list),
     ui.separator({}),
@@ -123,12 +120,7 @@ noctalia.state.watch("agentmonitor.state", function(value)
 end)
 
 function onOpen()
-  isOpen = true
   focusError = nil
   state = noctalia.state.get("agentmonitor.state") or {}
   render()
-end
-
-function onClose()
-  isOpen = false
 end
