@@ -203,7 +203,7 @@ Geschrieben wird atomar: erst in eine temporäre Datei, dann `mv`.
 ### Struktur
 
 ```
-de.metarow.agentmonitor/
+io.cbaier.agentmonitor/
 ├── metadata.json
 └── contents/
     ├── config/
@@ -218,7 +218,6 @@ de.metarow.agentmonitor/
         └── ConfigGeneral.qml
 ```
 
-Die ID ist ein Vorschlag, passend zu bestehenden Projekt-IDs.
 
 ### Datenanbindung
 
@@ -247,9 +246,9 @@ Die ID ist ein Vorschlag, passend zu bestehenden Projekt-IDs.
 ### Installation
 
 ```bash
-kpackagetool6 --type Plasma/Applet --install de.metarow.agentmonitor
+kpackagetool6 --type Plasma/Applet --install io.cbaier.agentmonitor
 # Update:
-kpackagetool6 --type Plasma/Applet --upgrade de.metarow.agentmonitor
+kpackagetool6 --type Plasma/Applet --upgrade io.cbaier.agentmonitor
 ```
 
 ---
@@ -419,7 +418,7 @@ bind = SUPER, A, exec, qs -c noctalia-shell ipc call plugin:agent-monitor focusN
 ### Tests
 
 - Backend: Unit-Tests mit Beispiel-JSON (Hook-Eingaben, Rollout-Ausschnitte, Statusline-Eingabe ohne `rate_limits`)
-- Plasmoid: `plasmoidviewer -a de.metarow.agentmonitor`
+- Plasmoid: `plasmoidviewer -a io.cbaier.agentmonitor`
 - Noctalia: Plugin in der Entwicklungsumgebung laden, Logs über `Logger` prüfen
 
 ---

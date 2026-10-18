@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Backend done (Phase 1), widgets not started. Concept (German): `.docs/agent-monitor-konzept.md`.
+Backend done (Phase 1), plasmoid done (Phase 2), Noctalia not started. Concept (German): `.docs/agent-monitor-konzept.md`.
 Decisions (they override the concept where they differ), the hook→status table and the task list live in
 `.docs/todo.md`.
 
@@ -23,13 +23,15 @@ All logic lives in `backend/`; both UIs only poll `agent-monitor status` every 2
   atomically. Runs synchronously on every tool call: Bash + one jq, silent, always exit 0.
 - `backend/agent-monitor-statusline <cmd…>` — wraps the user's real Claude statusline; mirrors
   `rate_limits` (only available there) to `~/.cache/agent-monitor/claude-usage.json`.
-- `backend/agent_monitor.py` (stdlib only) — `status` / `focus <id>`. Deletes files of dead sessions
+- `backend/agent_monitor.py` (stdlib only) — `status` / `focus <id>` (kitten, then a KWin script raises the
+  OS window: Wayland denies kitty's own activation). Deletes files of dead sessions
   instead of reporting them. Reads Codex usage from the tail of the newest rollout logs.
 - **Codex hooks run in a shared `codex app-server` daemon**, not in the TUI: `$PPID` and the kitty env in the
   hook are wrong, and `SessionEnd` never fires when the TUI quits. The backend therefore matches Codex
   sessions to TUI processes (comm `codex` with a tty) by `cwd` and takes pid/kitty data from
   `/proc/<pid>/environ`. Claude hooks are fine (`CLAUDE_PID`, kitty env).
-- Plasmoid `de.metarow.agentmonitor/` (planned) — `Plasma5Support.DataSource`, `executable` engine.
+- Plasmoid `io.cbaier.agentmonitor/` — `Plasma5Support.DataSource`, `executable` engine; `main.qml` (polling,
+  compact dots, tooltip), `FullRepresentation.qml` (popup). German strings in `translate/de.po`.
 - Noctalia v5 plugin (planned) — **Luau, not QML** (concept §6 describes the obsolete Quickshell API):
   `noctalia.runAsync` + `setUpdateInterval`. API notes in `.docs/todo.md`.
 
@@ -47,7 +49,8 @@ python3 -m unittest discover -s tests                         # all tests
 python3 -m unittest tests.test_backend.HookTest               # one class (run from repo root)
 ./install.sh                     # symlink backend/ into ~/.local/bin, register hooks (idempotent)
 agent-monitor status | jq        # backend check without a desktop
-plasmoidviewer -a de.metarow.agentmonitor                     # planned: run plasmoid
+plasmawindowed io.cbaier.agentmonitor   # run the popup in a window (plasmoidviewer needs plasma-sdk)
+plasmashell --replace &                  # reload after QML changes in the panel
 ```
 
 After changing the Codex hook command line, Codex skips the hooks until they are re-approved via `/hooks`.

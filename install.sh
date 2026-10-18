@@ -33,4 +33,15 @@ jq --arg cmd "$bin/agent-hook codex" \
    --argjson events '["SessionStart","UserPromptSubmit","PreToolUse","PostToolUse","PermissionRequest","Stop","Interrupt","SessionEnd"]' \
    "$merge" "$codex.bak" > "$codex"
 
+# Plasma widget: symlinked like the backend, so edits are live after a plasmashell restart.
+pkg="$(cd "$(dirname "$0")/io.cbaier.agentmonitor" && pwd)"
+if command -v msgfmt >/dev/null; then
+  mkdir -p "$pkg/contents/locale/de/LC_MESSAGES"
+  msgfmt -o "$pkg/contents/locale/de/LC_MESSAGES/plasma_applet_io.cbaier.agentmonitor.mo" "$pkg/translate/de.po"
+else
+  echo "msgfmt not found (package gettext): plasmoid stays English."
+fi
+mkdir -p "$HOME/.local/share/plasma/plasmoids"
+ln -sfn "$pkg" "$HOME/.local/share/plasma/plasmoids/io.cbaier.agentmonitor"
+
 echo "Installed. Codex: approve the changed hooks once with /hooks in a codex session."

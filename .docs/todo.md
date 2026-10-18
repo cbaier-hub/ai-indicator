@@ -91,15 +91,18 @@ Code in `backend/`, Installation per `./install.sh` (Symlinks nach `~/.local/bin
 
 ## Phase 2 – Plasmoid (Plasma 6.6, Wayland)
 
-- [ ] Paket `de.metarow.agentmonitor` mit `metadata.json` (Lizenz MIT)
-- [ ] `Plasma5Support.DataSource` (`executable`) ruft alle 2 s `agent-monitor status --json` auf
-- [ ] Kompaktansicht: eine Reihe farbiger Punkte, auch für vertikale Panels
-- [ ] Popup: Sitzungsliste (Icon, Projekt, Laufzeit, „seit …“), Tooltip mit Pfad, Verbrauchsabschnitt (4 Balken, Reset, Alter)
-- [ ] Klick auf eine Sitzung → `agent-monitor focus <id>`, Fehler im Popup anzeigen
-- [ ] Panel-Tooltip: Kurzfassung inkl. Verbrauch
-- [ ] Einstellungen: Pfad zum Backend, Intervall, Farben
-- [ ] i18n: `i18n()` im QML, `.po`-Dateien für Deutsch
-- [ ] Test mit `plasmoidviewer -a de.metarow.agentmonitor`, Installation per `kpackagetool6`
+- [x] Paket `io.cbaier.agentmonitor` mit `metadata.json` (Lizenz MIT)
+- [x] `Plasma5Support.DataSource` (`executable`) ruft alle 2 s `agent-monitor status --json` auf
+- [x] Kompaktansicht: eine Reihe farbiger Punkte, auch für vertikale Panels
+- [x] Popup: Sitzungsliste (Agent-Name statt Icon, Projekt, Laufzeit, „seit …“), Tooltip mit Pfad, Verbrauchsabschnitt (4 Balken, Reset, Alter)
+- [x] Klick auf eine Sitzung → `agent-monitor focus <id>`, Fehler im Popup anzeigen
+- [x] Panel-Tooltip: Kurzfassung inkl. Verbrauch
+- [x] Einstellungen: Backend-Befehl, Intervall, Farben
+- [x] i18n: `i18n()` im QML, `translate/de.po`, `install.sh` kompiliert per `msgfmt` (Paket `gettext`)
+- [x] Installation: `install.sh` verlinkt das Paket nach `~/.local/share/plasma/plasmoids/` (statt `kpackagetool6`)
+- [x] Popup geprüft mit `plasmawindowed io.cbaier.agentmonitor` (`plasmoidviewer` fehlt, Paket `plasma-sdk`)
+- [x] Im Panel geprüft: Punkte, Klick → Fokus, Tooltip, Einstellungen, Deutsch (vertikales Panel nicht getestet)
+- [x] Fokus unter Wayland: `agent-monitor focus` aktiviert das kitty-Fenster zusätzlich per KWin-Skript (`qdbus6`), sonst nur „verlangt Aufmerksamkeit“
 
 ## Phase 3 – Noctalia-Plugin (v5)
 

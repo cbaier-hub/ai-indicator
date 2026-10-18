@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "cbaier" }],
+        "Category": "System Information",
+        "Description": "Status and rate-limit usage of local AI agent sessions (Claude Code, Codex)",
+        "Description[de]": "Status und Verbrauch lokaler KI-Agent-Sitzungen (Claude Code, Codex)",
+        "Icon": "utilities-system-monitor",
+        "Id": "io.cbaier.agentmonitor",
+        "License": "MIT",
+        "Name": "Agent Monitor",
+        "Name[de]": "Agent-Monitor",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

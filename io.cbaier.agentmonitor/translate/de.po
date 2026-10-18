@@ -1,0 +1,92 @@
+# German translation of the Agent Monitor plasmoid.
+# Compiled by install.sh to contents/locale/de/LC_MESSAGES/plasma_applet_io.cbaier.agentmonitor.mo
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Agent Monitor"
+msgstr "Agent-Monitor"
+
+msgid "Sessions"
+msgstr "Sitzungen"
+
+msgid "No running agent sessions"
+msgstr "Keine laufenden Agent-Sitzungen"
+
+msgid "No sessions"
+msgstr "Keine Sitzungen"
+
+msgid "1 session"
+msgid_plural "%1 sessions"
+msgstr[0] "1 Sitzung"
+msgstr[1] "%1 Sitzungen"
+
+msgid "%1 waiting"
+msgstr "%1 wartet"
+
+msgid "%1 working"
+msgstr "%1 arbeitet"
+
+msgid "working for %1"
+msgstr "arbeitet seit %1"
+
+msgid "waiting for %1"
+msgstr "wartet seit %1"
+
+msgid "done %1 ago"
+msgstr "fertig seit %1"
+
+msgid "idle for %1"
+msgstr "bereit seit %1"
+
+msgid "Session started %1 ago"
+msgstr "Sitzung läuft seit %1"
+
+msgid "%1 d %2 h"
+msgstr "%1 T %2 h"
+
+msgid "Usage"
+msgstr "Verbrauch"
+
+msgid "Week"
+msgstr "Woche"
+
+msgid "%1: 5 h %2 · week %3"
+msgstr "%1: 5 h %2 · Woche %3"
+
+msgid "no data"
+msgstr "keine Daten"
+
+msgid "as of %1 ago"
+msgstr "Stand vor %1"
+
+msgid "resets in %1"
+msgstr "Reset in %1"
+
+msgid "Backend failed: %1"
+msgstr "Backend fehlgeschlagen: %1"
+
+msgid "Focusing the window failed"
+msgstr "Fenster konnte nicht fokussiert werden"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Backend command:"
+msgstr "Backend-Befehl:"
+
+msgid "Update interval (s):"
+msgstr "Abfrageintervall (s):"
+
+msgid "Idle / done:"
+msgstr "Bereit / fertig:"
+
+msgid "Waiting:"
+msgstr "Wartet:"
+
+msgid "Working:"
+msgstr "Arbeitet:"
