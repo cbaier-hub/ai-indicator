@@ -16,6 +16,10 @@ PlasmoidItem {
 
     readonly property string statusCmd: Plasmoid.configuration.backend + " status --json"
     readonly property var agentNames: ({ claude: "Claude", codex: "Codex" })
+    // No sessions: hide the widget (system tray: hidden section). A backend error stays visible as a red dot.
+    readonly property bool empty: sessions.length === 0 && !error
+
+    Plasmoid.status: empty ? PlasmaCore.Types.HiddenStatus : PlasmaCore.Types.ActiveStatus
 
     function statusColor(status) {
         if (status === "waiting") return Plasmoid.configuration.colorWaiting
@@ -108,8 +112,12 @@ PlasmoidItem {
         readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property int dot: Math.max(6, Math.round((vertical ? width : height) * 0.35))
 
-        Layout.minimumWidth: vertical ? -1 : dots.implicitWidth + dot
-        Layout.minimumHeight: vertical ? dots.implicitHeight + dot : -1
+        Layout.minimumWidth: root.empty ? 0 : vertical ? -1 : dots.implicitWidth + dot
+        Layout.minimumHeight: root.empty ? 0 : vertical ? dots.implicitHeight + dot : -1
+        // ponytail: a panel ignores HiddenStatus, so collapse to zero size; the empty widget is then only reachable in edit mode via the panel's widget list
+        Layout.maximumWidth: root.empty && !vertical ? 0 : Infinity
+        Layout.maximumHeight: root.empty && vertical ? 0 : Infinity
+        visible: !root.empty
         onClicked: root.expanded = !root.expanded
 
         Grid {
@@ -120,7 +128,7 @@ PlasmoidItem {
             spacing: Math.round(parent.dot / 2)
 
             Repeater {
-                // No sessions (or backend error): one hollow dot keeps the widget clickable.
+                // Backend error without sessions: one hollow red dot keeps the widget clickable.
                 model: root.sessions.length ? root.sessions : [null]
                 Rectangle {
                     width: dots.parent.dot
@@ -128,7 +136,7 @@ PlasmoidItem {
                     radius: width / 2
                     color: modelData ? root.statusColor(modelData.status) : "transparent"
                     border.width: modelData ? 0 : 1
-                    border.color: root.error ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor
+                    border.color: Kirigami.Theme.negativeTextColor
                 }
             }
         }

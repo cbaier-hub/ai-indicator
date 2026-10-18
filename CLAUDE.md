@@ -53,7 +53,7 @@ python3 -m unittest tests.test_backend.HookTest               # one class (run f
 ./install.sh                     # symlink backend/ into ~/.local/bin, register hooks (idempotent)
 agent-monitor status | jq        # backend check without a desktop
 plasmawindowed io.cbaier.agentmonitor   # run the popup in a window (plasmoidviewer needs plasma-sdk)
-plasmashell --replace &                  # reload after QML changes in the panel
+systemctl --user restart plasma-plasmashell  # reload after QML changes (not `plasmashell --replace` from an agent: apps launched from the panel inherit its env)
 noctalia plugins lint noctalia/agentmonitor        # check plugin settings vs. code
 noctalia msg panel-toggle cbaier/agentmonitor:panel  # open the panel (.luau edits hot-reload)
 ```

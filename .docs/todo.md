@@ -94,7 +94,7 @@ Code in `backend/`, Installation per `./install.sh` (Symlinks nach `~/.local/bin
 
 - [x] Paket `io.cbaier.agentmonitor` mit `metadata.json` (Lizenz MIT)
 - [x] `Plasma5Support.DataSource` (`executable`) ruft alle 2 s `agent-monitor status --json` auf
-- [x] Kompaktansicht: eine Reihe farbiger Punkte, auch für vertikale Panels
+- [x] Kompaktansicht: eine Reihe farbiger Punkte, auch für vertikale Panels, ohne Sitzung ausgeblendet (`HiddenStatus` im Systemabschnitt, im Panel Breite 0), bei Backend-Fehler roter Hohlpunkt
 - [x] Popup: Sitzungsliste (Agent-Name statt Icon, Projekt, Laufzeit, „seit …“), Tooltip mit Pfad, Verbrauchsabschnitt (4 Balken, Reset, Alter)
 - [x] Klick auf eine Sitzung → `agent-monitor focus <id>`, Fehler im Popup anzeigen
 - [x] Panel-Tooltip: Kurzfassung inkl. Verbrauch
@@ -111,7 +111,7 @@ Code in `noctalia/agentmonitor/` (ID `cbaier/agentmonitor`, `plugin_api = 32`, a
 
 - [x] `plugin.toml` mit `[[service]]`, `[[widget]]` und `[[panel]]`, Plugin-Einstellungen (Backend, Intervall, Farben). `noctalia plugins lint` ohne Befund
 - [x] Polling im Service: `setUpdateInterval` + `runAsync({backend, "status", "--json"})` + `json.decode`, Verteilung per `noctalia.state`
-- [x] BarWidget: Reihe farbiger `ui.box`-Punkte (vertikal: `ui.column`), Hohlpunkt ohne Sitzung (rot bei Fehler), Tooltip, Klick öffnet das Panel
+- [x] BarWidget: Reihe farbiger `ui.box`-Punkte (vertikal: `ui.column`), ohne Sitzung ausgeblendet (`barWidget.setVisible`), bei Backend-Fehler roter Hohlpunkt, Tooltip, Klick öffnet das Panel
 - [x] Panel: Sitzungsliste (Klick → `agent-monitor focus`, Fehler im Panel) + `ui.progress` für den Verbrauch
 - [x] i18n: `translations/de.json`, `translations/en.json`
 - [x] `install.sh`: Symlink nach `~/.local/share/noctalia/plugins/agentmonitor`, falls `noctalia` installiert ist

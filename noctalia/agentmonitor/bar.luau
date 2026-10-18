@@ -11,12 +11,10 @@ local function render()
   for _, s in ipairs(state.sessions or {}) do
     table.insert(dots, ui.box({ key = s.session_id, width = DOT, height = DOT, radius = DOT / 2, fill = format.color(s.status) }))
   end
+  -- No sessions: hide the widget. A backend error stays visible as one hollow red dot.
+  barWidget.setVisible(#dots > 0 or state.error ~= nil)
   if #dots == 0 then
-    -- No sessions (or backend error): one hollow dot keeps the widget clickable.
-    table.insert(dots, ui.box({
-      width = DOT, height = DOT, radius = DOT / 2, borderWidth = 1,
-      border = state.error and "error" or "on_surface_variant",
-    }))
+    table.insert(dots, ui.box({ width = DOT, height = DOT, radius = DOT / 2, borderWidth = 1, border = "error" }))
   end
   local container = barWidget.isVertical() and ui.column or ui.row
   barWidget.render(container({ gap = DOT / 2, align = "center", justify = "center" }, dots))
