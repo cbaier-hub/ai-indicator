@@ -32,9 +32,17 @@ def comm(pid):
         return None
 
 
+def boot_time():
+    try:
+        return next(int(l.split()[1]) for l in (PROC / "stat").read_text().splitlines() if l.startswith("btime "))
+    except (OSError, StopIteration, ValueError):
+        return 0
+
+
 def codex_tuis():
     """Interactive codex processes (with a tty; the app-server daemon has none), oldest first."""
     tuis = []
+    btime, hz = boot_time(), os.sysconf("SC_CLK_TCK")
     for p in PROC.iterdir():
         if not p.name.isdigit() or comm(p.name) != "codex":
             continue
@@ -44,6 +52,7 @@ def codex_tuis():
                 continue
             env = dict(kv.split("=", 1) for kv in (p / "environ").read_text().split("\0") if "=" in kv)
             tuis.append({"pid": int(p.name), "cwd": os.readlink(p / "cwd"), "start": int(stat[19]),
+                         "started_at": btime + int(stat[19]) // hz,
                          "kitty_window_id": int(env["KITTY_WINDOW_ID"]) if "KITTY_WINDOW_ID" in env else None,
                          "kitty_listen_on": env.get("KITTY_LISTEN_ON")})
         except (OSError, ValueError, IndexError):
@@ -67,19 +76,27 @@ def load_sessions(tuis=None):
     # Codex hooks run in a shared daemon, so match sessions to TUI processes by cwd:
     # the n newest sessions in a cwd belong to the n newest TUIs running there.
     # ponytail: two codex sessions in one directory are paired by start order, may swap kitty windows.
+    # Codex only creates the thread (and fires SessionStart) on the first prompt, so a TUI without
+    # a session yet is reported as an idle placeholder.
     codex = [(f, s) for f, s in files.items() if s.get("agent") == "codex"]
-    if codex:
-        tuis = codex_tuis() if tuis is None else tuis
-        for cwd in {s.get("cwd") for _, s in codex}:
-            here = [t for t in tuis if t["cwd"] == cwd]
-            sessions = sorted((x for x in codex if x[1].get("cwd") == cwd), key=lambda x: x[1].get("started_at", 0))
-            for (f, s), t in zip(reversed(sessions), reversed(here)):
-                s.update(pid=t["pid"], kitty_window_id=t["kitty_window_id"], kitty_listen_on=t["kitty_listen_on"])
-                alive[f] = s
+    tuis = codex_tuis() if tuis is None else tuis
+    placeholders = []
+    for cwd in {s.get("cwd") for _, s in codex} | {t["cwd"] for t in tuis}:
+        here = [t for t in tuis if t["cwd"] == cwd]
+        sessions = sorted((x for x in codex if x[1].get("cwd") == cwd), key=lambda x: x[1].get("started_at", 0))
+        for (f, s), t in zip(reversed(sessions), reversed(here)):
+            s.update(pid=t["pid"], kitty_window_id=t["kitty_window_id"], kitty_listen_on=t["kitty_listen_on"])
+            alive[f] = s
+        for t in here[:max(0, len(here) - len(sessions))]:
+            placeholders.append({"agent": "codex", "session_id": f"pid-{t['pid']}", "status": "idle", "cwd": cwd,
+                                 "project": cwd.rstrip("/").split("/")[-1], "pid": t["pid"],
+                                 "kitty_window_id": t["kitty_window_id"], "kitty_listen_on": t["kitty_listen_on"],
+                                 "started_at": t["started_at"], "status_since": t["started_at"],
+                                 "updated_at": t["started_at"]})
 
     for f in files.keys() - alive.keys():
         f.unlink(missing_ok=True)
-    return sorted(alive.values(), key=lambda s: s.get("started_at", 0))
+    return sorted([*alive.values(), *placeholders], key=lambda s: s.get("started_at", 0))
 
 
 def window(used, resets_at, now):

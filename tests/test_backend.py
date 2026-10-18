@@ -108,10 +108,19 @@ class MonitorTest(Tmp):
         self.session("codex", "old", started_at=1)
         self.session("codex", "new", started_at=5)
         self.session("codex", "elsewhere", cwd="/q")
-        tuis = [{"pid": 7, "cwd": "/p", "start": 1, "kitty_window_id": 3, "kitty_listen_on": "unix:/tmp/kitty-1"}]
+        tuis = [{"pid": 7, "cwd": "/p", "start": 1, "started_at": 1, "kitty_window_id": 3, "kitty_listen_on": "unix:/tmp/kitty-1"}]
         out = am.load_sessions(tuis)
         self.assertEqual([(s["session_id"], s["pid"], s["kitty_window_id"]) for s in out], [("new", 7, 3)])
         self.assertEqual([p.name for p in (self.tmp / "sessions").iterdir()], ["codex-new.json"])
+
+    def test_codex_tui_without_session_is_idle_placeholder(self):
+        self.session("codex", "s", started_at=5)
+        tuis = [{"pid": 7, "cwd": "/p", "start": 1, "started_at": 1, "kitty_window_id": 3, "kitty_listen_on": None},
+                {"pid": 8, "cwd": "/p", "start": 2, "started_at": 2, "kitty_window_id": 4, "kitty_listen_on": None},
+                {"pid": 9, "cwd": "/q/r", "start": 3, "started_at": 3, "kitty_window_id": 5, "kitty_listen_on": None}]
+        out = am.load_sessions(tuis)
+        self.assertEqual([(s["session_id"], s["pid"], s["status"], s["cwd"]) for s in out],
+                         [("pid-7", 7, "idle", "/p"), ("pid-9", 9, "idle", "/q/r"), ("s", 8, "idle", "/p")])
 
     def test_codex_usage_maps_by_window_minutes(self):
         d = self.tmp / "sessions/2026/10/18"
