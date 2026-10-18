@@ -72,24 +72,22 @@ Nach einer Freigabe gibt es kein eigenes Ereignis. Erst das nächste `PostToolUs
 
 ## Phase 1 – Backend
 
-- [ ] `agent-hook <agent> <status>` (Bash + jq)
-  - [ ] stdin-JSON lesen: `session_id`, `cwd`
-  - [ ] Datei `$XDG_RUNTIME_DIR/agent-monitor/sessions/<agent>-<session_id>.json` atomar schreiben (temp + `mv`)
-  - [ ] Felder: `agent`, `session_id`, `status`, `cwd`, `project`, `ppid`, `kitty_window_id`, `kitty_listen_on`, `started_at`, `status_since`, `updated_at`
-  - [ ] `started_at` nur beim ersten Schreiben setzen, `status_since` nur bei Statuswechsel
-  - [ ] `end` löscht die Datei
-  - [ ] Schnell bleiben, nie mit Fehlercode enden (darf den Agent nicht blockieren)
-- [ ] `statusline.sh`: `rate_limits` → `~/.cache/agent-monitor/claude-usage.json` (atomar), danach stdin an `npx -y ccstatusline@latest` weiterreichen
-- [ ] `agent-monitor` (Python)
-  - [ ] `status --json` im Format von Konzept §4.2, Sitzungen sortiert nach `started_at`
-  - [ ] Agent-PID über den Prozessbaum ab `ppid` ermitteln. Ist der Prozess tot, Datei löschen
-  - [ ] Defekte bzw. halb geschriebene Dateien überspringen
-  - [ ] Claude-Verbrauch aus der Cache-Datei. Nach `resets_at` 0 % und als `estimated` markieren
-  - [ ] Codex-Verbrauch: jüngstes `rollout-*.jsonl` von hinten lesen, letztes `rate_limits` nehmen, Zuordnung über `window_minutes`
-  - [ ] `focus <session_id>`: `kitten @ --to <listen_on> focus-window --match id:<window_id>`, bei Fehler Exit-Code ≠ 0 und Meldung
-- [ ] Hooks eintragen: `~/.claude/settings.json` (Hooks + `statusLine`) und `~/.codex/config.toml`
-- [ ] Tests (`unittest`) mit den Fixtures aus Phase 0: Hook-Eingaben, Statusline ohne `rate_limits`, Rollout-Ausschnitt, tote PID
-- [ ] `install.sh`: Skripte nach `~/.local/bin`, Hinweise bzw. Einträge für die Hook-Konfiguration
+Code in `backend/`, Installation per `./install.sh` (Symlinks nach `~/.local/bin`, Hooks in `~/.claude/settings.json` und `~/.codex/hooks.json`, idempotent, Backups als `*.bak`).
+
+- [x] `agent-hook <claude|codex>` (Bash + jq): Status aus `hook_event_name` laut Statuszuordnung, eine Datei pro Sitzung, atomar, ~10 ms, immer Exit 0 ohne Ausgabe
+  - [x] `started_at` beim ersten Schreiben, `status_since` nur bei Statuswechsel, `SessionEnd` löscht
+  - [x] Claude: `pid` aus `CLAUDE_PID`, kitty-Daten aus der Umgebung. Codex: `null` (Daemon), das Backend löst sie auf
+- [x] `agent-monitor-statusline <Befehl…>`: spiegelt `rate_limits` nach `~/.cache/agent-monitor/claude-usage.json`, reicht stdin an den Befehl weiter (`install.sh` setzt ihn vor die bestehende Statusline)
+- [x] `agent-monitor` (`backend/agent_monitor.py`, ~30 ms pro Aufruf)
+  - [x] `status [--json]`, Sitzungen sortiert nach `started_at`, defekte Dateien werden übersprungen
+  - [x] Claude tot (`/proc/<pid>/comm` ≠ `claude`) → Datei löschen
+  - [x] Codex: TUI-Prozesse (comm `codex` mit tty) per `cwd` zuordnen (neueste Sitzung ↔ neueste TUI), übrige Sitzungen löschen, kitty-Daten aus `/proc/<pid>/environ`
+  - [x] Verbrauch Claude aus dem Cache, Codex aus den letzten 1 MiB der jüngsten Rollout-Logs (Zuordnung über `window_minutes`). Nach `resets_at`: 0 %, `estimated: true`
+  - [x] `focus <session_id>`: `kitten @ focus-window`, bei Fehler Exit 1 + Meldung
+- [x] Tests: `python3 -m unittest discover -s tests` (Hook-Lebenszyklus, `status_since`, Codex-Daemon-Umgebung, Statusline, tote PID, Codex-Zuordnung, vertauschte Fenster, Reset)
+- [x] `install.sh`, installiert und live geprüft (Claude-Sitzung + Verbrauch, Fokus-Klick)
+- [x] Live-Test Codex: Hooks per `/hooks` neu freigeben, Sitzung erscheint mit richtigem kitty-Fenster, verschwindet nach `/quit`
+- [x] Live-Test Claude: zwei Sitzungen in verschiedenen kitty-Fenstern, Fokus wechselt korrekt; Fenster schließen → Sitzung verschwindet
 
 ## Phase 2 – Plasmoid (Plasma 6.6, Wayland)
 

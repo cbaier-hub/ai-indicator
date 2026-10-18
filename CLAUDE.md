@@ -4,45 +4,50 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-No code yet. The only content is the concept (German): `.docs/agent-monitor-konzept.md`. Read it before
-building anything. Decisions (they override the concept where they differ) and the task list live in
-`.docs/todo.md`. `tools/hook-dump.sh` is a temporary Phase-0 capture hook writing to `.capture/`.
+Backend done (Phase 1), widgets not started. Concept (German): `.docs/agent-monitor-konzept.md`.
+Decisions (they override the concept where they differ), the hook→status table and the task list live in
+`.docs/todo.md`.
 
 ## What this is
 
-**Agent-Monitor**: a panel widget for KDE Plasma 6 (plasmoid) and the Noctalia bar (Hyprland/Quickshell)
-showing running local AI agent sessions (Claude Code, Codex), their status
-(`idle`/`working`/`waiting`/`done`/stale) and rate-limit usage (5-hour and weekly windows).
+**Agent-Monitor**: a panel widget for KDE Plasma 6 (plasmoid) and the Noctalia v5 bar showing running
+local AI agent sessions (Claude Code, Codex) as one colored dot each (`idle`/`done` green, `waiting` yellow,
+`working` red) plus rate-limit usage (5-hour and weekly windows) in the popup.
 
-## Architecture (planned)
+## Architecture
 
-All logic lives in one backend; both UIs are thin QML views over the same JSON.
+All logic lives in `backend/`; both UIs only poll `agent-monitor status` every 2 s and render the JSON.
 
-- `agent-hook` — called by Claude Code hooks and Codex `notify`; writes one status file per session
-  atomically (temp file + `mv`) to `$XDG_RUNTIME_DIR/agent-monitor/sessions/<agent>-<session_id>.json`.
-  Runs synchronously on every `PreToolUse`, so it must stay fast (no Python startup per call).
-  Records `KITTY_WINDOW_ID`/`KITTY_LISTEN_ON` for window focusing.
-- `statusline.sh` — Claude statusline; mirrors `rate_limits` (only available there) to
-  `~/.cache/agent-monitor/claude-usage.json`.
-- `agent-monitor` CLI (Python stdlib proposed) — `status --json`, `watch` (JSON-Lines on change),
-  `focus <id>`. Detects stale sessions (dead PID, old `updated_at`), reads Codex usage from the tail of
-  the newest `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`. Output schema: concept §4.2.
-- Plasmoid `de.metarow.agentmonitor/` — polls `status --json` via `Plasma5Support.DataSource`
-  (`executable` engine); Plasma QML cannot read local files via XHR, so all data goes through the backend.
-- Noctalia v5 plugin — **Luau, not QML** (the concept's §6 describes the obsolete Quickshell/v4 API).
-  Polls `status --json` via `noctalia.runAsync` + `setUpdateInterval`. Decisions and API notes:
-  `.docs/todo.md`.
+- `backend/agent-hook <claude|codex>` — registered for every relevant hook event of both agents; maps
+  `hook_event_name` to a status and writes `$XDG_RUNTIME_DIR/agent-monitor/sessions/<agent>-<id>.json`
+  atomically. Runs synchronously on every tool call: Bash + one jq, silent, always exit 0.
+- `backend/agent-monitor-statusline <cmd…>` — wraps the user's real Claude statusline; mirrors
+  `rate_limits` (only available there) to `~/.cache/agent-monitor/claude-usage.json`.
+- `backend/agent_monitor.py` (stdlib only) — `status` / `focus <id>`. Deletes files of dead sessions
+  instead of reporting them. Reads Codex usage from the tail of the newest rollout logs.
+- **Codex hooks run in a shared `codex app-server` daemon**, not in the TUI: `$PPID` and the kitty env in the
+  hook are wrong, and `SessionEnd` never fires when the TUI quits. The backend therefore matches Codex
+  sessions to TUI processes (comm `codex` with a tty) by `cwd` and takes pid/kitty data from
+  `/proc/<pid>/environ`. Claude hooks are fine (`CLAUDE_PID`, kitty env).
+- Plasmoid `de.metarow.agentmonitor/` (planned) — `Plasma5Support.DataSource`, `executable` engine.
+- Noctalia v5 plugin (planned) — **Luau, not QML** (concept §6 describes the obsolete Quickshell API):
+  `noctalia.runAsync` + `setUpdateInterval`. API notes in `.docs/todo.md`.
 
 ## Gotchas
 
 - Codex rate-limit windows: map by `window_minutes` (300 = 5h, 10080 = week), never by `primary`/`secondary`.
 - Claude `rate_limits` can be missing (API keys, some versions): show last known value with its age.
-- Rollout logs and statusline JSON are unofficial formats; keep one adapter per source, test with sample files.
+- Rollout logs, hook and statusline JSON are unofficial formats. Fixtures in `tests/fixtures/` are real
+  captures (prompts and tool I/O stripped); recapture them when a format changes.
 
-## Commands (planned, from the concept)
+## Commands
 
 ```bash
-agent-monitor status --json | jq                              # backend check without a desktop
-plasmoidviewer -a de.metarow.agentmonitor                     # run plasmoid
-kpackagetool6 --type Plasma/Applet --install de.metarow.agentmonitor   # --upgrade to update
+python3 -m unittest discover -s tests                         # all tests
+python3 -m unittest tests.test_backend.HookTest               # one class (run from repo root)
+./install.sh                     # symlink backend/ into ~/.local/bin, register hooks (idempotent)
+agent-monitor status | jq        # backend check without a desktop
+plasmoidviewer -a de.metarow.agentmonitor                     # planned: run plasmoid
 ```
+
+After changing the Codex hook command line, Codex skips the hooks until they are re-approved via `/hooks`.

@@ -1,0 +1,36 @@
+#!/bin/bash
+# Claude Code / Codex hook: agent-hook <claude|codex>, hook JSON on stdin.
+# Writes one status file per session. Runs on every tool call: keep it fast, silent, always exit 0.
+agent=$1
+dir="${AGENT_MONITOR_DIR:-${XDG_RUNTIME_DIR:-/tmp}/agent-monitor}/sessions"
+input=$(cat)
+IFS=$'\t' read -r event sid tool < <(jq -r '[.hook_event_name, .session_id, .tool_name // ""] | @tsv' <<<"$input" 2>/dev/null)
+[ -n "$sid" ] || exit 0
+file="$dir/$agent-$sid.json"
+
+case $event in
+  SessionStart) status=idle ;;
+  UserPromptSubmit|PostToolUse) status=working ;;
+  PreToolUse) [ "$tool" = AskUserQuestion ] && status=waiting || status=working ;;
+  PermissionRequest) status=waiting ;;
+  Stop|Interrupt) status=done ;;
+  SessionEnd) rm -f "$file"; exit 0 ;;
+  *) exit 0 ;;  # Notification, SubagentStop, ...: see .docs/todo.md "Statuszuordnung"
+esac
+
+mkdir -p "$dir"
+old=$(jq -c . "$file" 2>/dev/null) || old='{}'
+# Codex hooks run in a shared daemon: its pid and kitty env belong to another window, so leave them null.
+if [ "$agent" = claude ]; then pid=${CLAUDE_PID:-null}; win=${KITTY_WINDOW_ID:-}; sock=${KITTY_LISTEN_ON:-}; else pid=null; win=; sock=; fi
+jq -n --argjson in "$input" --argjson old "$old" --arg agent "$agent" --arg status "$status" \
+  --argjson pid "$pid" --arg win "$win" --arg sock "$sock" '
+  (now | floor) as $now
+  | {agent: $agent, session_id: $in.session_id, status: $status, cwd: $in.cwd,
+     project: ($in.cwd | split("/") | last), pid: $pid,
+     kitty_window_id: ($win | if . == "" then null else tonumber end),
+     kitty_listen_on: ($sock | if . == "" then null else . end),
+     started_at: ($old.started_at // $now),
+     status_since: (if $old.status == $status then $old.status_since // $now else $now end),
+     updated_at: $now}' > "$file.tmp.$$" 2>/dev/null && mv "$file.tmp.$$" "$file"
+rm -f "$file.tmp.$$"
+exit 0

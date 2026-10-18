@@ -1,0 +1,11 @@
+#!/bin/bash
+# Claude statusline wrapper: agent-monitor-statusline <real statusline command...>
+# Mirrors rate_limits (only available here) to the cache, then hands stdin to the real statusline.
+input=$(cat)
+cache="${AGENT_MONITOR_CACHE:-$HOME/.cache/agent-monitor}"
+mkdir -p "$cache"
+jq -e '.rate_limits.five_hour' <<<"$input" >/dev/null 2>&1 &&
+  jq '{five_hour: .rate_limits.five_hour, seven_day: .rate_limits.seven_day, updated_at: (now | floor)}' <<<"$input" \
+    > "$cache/claude-usage.json.tmp.$$" && mv "$cache/claude-usage.json.tmp.$$" "$cache/claude-usage.json"
+[ $# -gt 0 ] && printf '%s' "$input" | "$@"
+exit 0
